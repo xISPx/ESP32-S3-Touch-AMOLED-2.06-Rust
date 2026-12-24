@@ -1,0 +1,13 @@
+# Rust build artifacts
+watch/target/
+**/target/
+
+# Binaries / logs / temporary files
+*.bin
+*.elf
+*.log
+*.TMP
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
