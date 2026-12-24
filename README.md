@@ -6,6 +6,9 @@
 
 > Board: **Waveshare ESP32-S3-Touch-AMOLED-2.06** (ESP32-S3, 2.06″ 410×502 AMOLED, FT3168 touch, AXP2101 PMU, PCF85063 RTC, QMI8658C IMU, ES8311/ES7210 audio). Detailed board documentation is in the [`ESP32-S3-Touch-AMOLED-2.06/`](ESP32-S3-Touch-AMOLED-2.06/) folder (mostly Russian; datasheets and schematics are language-independent).
 
+> 🌐 **Flash in your browser (no tools needed):** [Online flasher — English](https://xispx.github.io/Igroteka/) · [Онлайн-прошивальщик — Русский](https://xispx.github.io/Igroteka/ru/)
+> 📦 **Ready-made firmware:** [GitHub Releases v0.1.0](https://github.com/xISPx/ESP32-S3-Touch-AMOLED-2.06-Rust/releases/tag/v0.1.0)
+
 ---
 
 ## Contents

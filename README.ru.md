@@ -6,6 +6,9 @@
 
 > Плата: **Waveshare ESP32-S3-Touch-AMOLED-2.06** (ESP32-S3, AMOLED 2.06″ 410×502, тач FT3168, PMU AXP2101, RTC PCF85063, IMU QMI8658C, аудио ES8311/ES7210). Подробная документация по плате — в каталоге [`ESP32-S3-Touch-AMOLED-2.06/`](ESP32-S3-Touch-AMOLED-2.06/).
 
+> 🌐 **Прошить в браузере (без установки программ):** [Онлайн-прошивальщик — Русский](https://xispx.github.io/Igroteka/ru/) · [Online flasher — English](https://xispx.github.io/Igroteka/)
+> 📦 **Готовые прошивки:** [GitHub Releases v0.1.0](https://github.com/xISPx/ESP32-S3-Touch-AMOLED-2.06-Rust/releases/tag/v0.1.0)
+
 ---
 
 ## Содержание
