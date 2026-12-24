@@ -186,7 +186,7 @@ watch/src/
 - пустой `otadata` (0xFF) → загрузчик ESP-IDF запускает `factory` → **WATCH**;
 - валидная запись `otadata` (`ota_seq`, `ota_state=2`, CRC32 только по `ota_seq`; для seq=1 CRC `0x4743989A`) → **XiaoZhi** из `ota_0`/`ota_1`;
 - запуск XiaoZhi из меню WATCH: `ota.rs` стирает оба сектора `otadata` и пишет запись для слота, прочитанного из `selector+0x1000` (`magic "XZLT"`, 0 — `ota_0`, 1 — `ota_1`), затем `software_reset()`;
-- **выход из XiaoZhi в WATCH** (патч в исходниках XiaoZhi v2.6.0 для платы): долгое удержание кнопки BOOT (~3 с) сохраняет активный OTA-слот в `selector+0x1000`, стирает `otadata` (`0xd000..0xf000`) и вызывает `esp_restart()` — загрузчик уходит в `factory` (WATCH).
+- **выход из XiaoZhi в WATCH** (патч в исходниках XiaoZhi v2.6.0 для платы): долгое удержание кнопки BOOT (~3 с) сохраняет активный OTA-слот в `selector+0x1000`, стирает `otadata` (`0xd000..0xf000`) и вызывает `esp_restart()` — загрузчик уходит в `factory` (WATCH). **Проверено в железе:** запуск XiaoZhi из меню и возврат в WATCH удержанием BOOT работают.
 
 Патч XiaoZhi: `main/boards/waveshare/esp32-s3-touch-amoled-2.06/esp32-s3-touch-amoled-2.06.cc` (обработчик `boot_button_.OnLongPress` + `boot_button_(BOOT_BUTTON_GPIO, false, 3000)`). Сборка патч-версии выполняется из исходников XiaoZhi v2.6.0 с ESP-IDF v6.1; в таблицу разделов записываются app в `ota_0` и `assets` в `assets`, штатный загрузчик и таблица разделов не перезаписываются.
 
@@ -289,7 +289,7 @@ esptool --chip esp32s3 --port /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_de
 | Настройки в `selector` | ✅ работает |
 | Deep sleep (15 с), пробуждение кнопками и RTC-минутой, будильник из сна | ✅ подтверждено |
 | XiaoZhi: запуск из меню (`otadata`) | ✅ работает |
-| XiaoZhi: патч выхода (удержание BOOT 3 с) | 🔄 исходники пропатчены, идёт сборка ESP-IDF |
+| XiaoZhi: патч выхода (удержание BOOT 3 с) | ✅ собрано с ESP-IDF v6.1 и проверено в железе |
 | Шаги (QMI8658), wrist raise | 📋 запланировано |
 | Замеры тока (deep sleep ≤ 100 мкА, автономность ≥ 7 суток) | 📋 нужен измеритель тока |
 | Патч NTP → PCF85063 в XiaoZhi (опционально) | 📋 запланировано |
