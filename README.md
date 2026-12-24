@@ -1,69 +1,69 @@
 # Waveshare ESP32-S3-Touch-AMOLED-2.06 — Rust Watch
 
-**no_std Rust smartwatch firmware for the Waveshare ESP32-S3-Touch-AMOLED-2.06 board** — built with [`esp-hal`](https://github.com/esp-rs/esp-hal) 1.3 + [Embassy](https://embassy.dev/), with full Russian hardware documentation, three watch faces, touch & button UI, apps, power telemetry, deep sleep and a dual-image setup with the original **XiaoZhi AI** firmware.
+**English** | [Русский](README.ru.md)
 
-> Плата: **Waveshare ESP32-S3-Touch-AMOLED-2.06** (ESP32-S3, AMOLED 2.06″ 410×502, тач FT3168, PMU AXP2101, RTC PCF85063, IMU QMI8658C, аудио ES8311/ES7210). Подробная документация по плате — в каталоге [`ESP32-S3-Touch-AMOLED-2.06/`](ESP32-S3-Touch-AMOLED-2.06/).
+**`no_std` Rust smartwatch firmware for the Waveshare ESP32-S3-Touch-AMOLED-2.06 board** — built with [`esp-hal`](https://github.com/esp-rs/esp-hal) 1.3 + [Embassy](https://embassy.dev/). Includes full hardware documentation (English & Russian), three watch faces, touch & button UI, applications, power telemetry from AXP2101, deep sleep with RTC/button wake-up, persistent settings and a dual-image setup with the original **XiaoZhi AI** firmware.
 
-> Умные часы на `no_std` Rust для платы Waveshare ESP32-S3-Touch-AMOLED-2.06: три циферблата, сенсорное и кнопочное управление, приложения, телеметрия AXP2101, глубокий сон с пробуждением по RTC/кнопкам, сохранение настроек во flash и совместная работа с оригинальной прошивкой XiaoZhi AI (dual-image).
-
----
-
-## Содержание
-
-- [Возможности](#возможности)
-- [Аппаратная платформа](#аппаратная-платформа)
-- [Архитектура прошивки](#архитектура-прошивки)
-- [Управление](#управление)
-- [Циферблаты и приложения](#циферблаты-и-приложения)
-- [Энергосбережение и глубокий сон](#энергосбережение-и-глубокий-сон)
-- [Dual-image: WATCH + оригинальный XiaoZhi AI](#dual-image-watch--оригинальный-xiaozhi-ai)
-- [Структура репозитория](#структура-репозитория)
-- [Сборка и прошивка](#сборка-и-прошивка)
-- [Документация](#документация)
-- [Статус и план](#статус-и-план)
-- [Лицензия](#лицензия)
+> Board: **Waveshare ESP32-S3-Touch-AMOLED-2.06** (ESP32-S3, 2.06″ 410×502 AMOLED, FT3168 touch, AXP2101 PMU, PCF85063 RTC, QMI8658C IMU, ES8311/ES7210 audio). Detailed board documentation is in the [`ESP32-S3-Touch-AMOLED-2.06/`](ESP32-S3-Touch-AMOLED-2.06/) folder (mostly Russian; datasheets and schematics are language-independent).
 
 ---
 
-## Возможности
+## Contents
 
-- **`no_std` Rust** (`#![no_std]`, `#![no_main]`), без PSRAM, TF-карты, аудио и BLE в образе часов.
-- **3 циферблата** с живым временем от PCF85063:
-  - **Minimal** — крупное `ЧЧ:ММ`, день недели, дата, секунды, шаги и заряд.
-  - **Info Dashboard** — крупное время + 2×2 карточки (батарея, шаги, будильник, таймер) и прогресс дня.
-  - **Analog Classic** — круговой циферблат с 60 метками, часовой/минутной/секундной стрелками, датой и зарядом.
-- **AMOLED-дисплей CO5300** 410×502 по QSPI 80 МГц: полосный рендерер (16 строк, RGB565), антиалиасинговые шрифты NotoSans (SMALL / MEDIUM / LARGE), скруглённые карточки, круги, линии, прогресс-бары.
-- **Сенсорный экран FT3168** (I²C): тапы, долгий тап, свайпы ←/→/↑/↓.
-- **Кнопки BOOT / PWR**: антидребезг, короткое и долгое (>0,7 с) нажатие; корректное игнорирование отпускания кнопки, которой плата была разбужена.
-- **Меню приложений** (8 пунктов): Циферблаты, XiaoZhi AI, Секундомер, Таймер, Будильник, Шаги, Настройки, Батарея/Диагностика.
-- **Секундомер**, **Таймер** (пресеты 1/3/5/10/15/30/60 мин, пауза, сброс, вибрация по завершении), **Будильник** (время, вкл/выкл, пробуждение из deep sleep, вибрация).
-- **AXP2101**: заряд, напряжение батареи (мВ), наличие VBUS, статус заряда; отображается на циферблатах и в приложении «Батарея».
-- **Сохранение настроек** во flash-раздел `selector`: циферблат, яркость, будильник (время + вкл/выкл), CRC32.
-- **Глубокий сон** через 15 с простоя на циферблате: экран выключается, тач удерживается в сбросе, сторожевой таймер отключается; пробуждение кнопками или RTC-таймером на границе минуты; минимальный путь пробуждения по таймеру для экономии.
-- **Dual-image**: штатный загрузчик ESP-IDF, WATCH в `factory`, оригинальный XiaoZhi v2.6.0 в `ota_0`/`ota_1`; запуск XiaoZhi из меню и возврат в часы долгим удержанием BOOT в XiaoZhi (патч).
-- **Документация**: подробное русскоязычное руководство по плате, распиновке, дисплею, питанию, примерам, прошивке, а также даташиты (PDF) и механические чертежи.
+- [Features](#features)
+- [Hardware platform](#hardware-platform)
+- [Firmware architecture](#firmware-architecture)
+- [Controls](#controls)
+- [Watch faces and apps](#watch-faces-and-apps)
+- [Power management and deep sleep](#power-management-and-deep-sleep)
+- [Dual-image: WATCH + original XiaoZhi AI](#dual-image-watch--original-xiaozhi-ai)
+- [Repository structure](#repository-structure)
+- [Build and flash](#build-and-flash)
+- [Documentation](#documentation)
+- [Status and roadmap](#status-and-roadmap)
+- [License](#license)
 
 ---
 
-## Аппаратная платформа
+## Features
 
-| Компонент | Параметры | Использование в WATCH |
+- **`no_std` Rust** (`#![no_std]`, `#![no_main]`), with no PSRAM, TF card, audio or BLE in the watch image.
+- **3 watch faces** with live time from the PCF85063 RTC:
+  - **Minimal** — large `HH:MM`, weekday, date, seconds, steps and battery level.
+  - **Info Dashboard** — large clock + 2×2 tiles (Battery, Steps, Alarm, Timer) and day progress bar.
+  - **Analog Classic** — round dial with 60 ticks, hour/minute/second hands, date and battery level.
+- **CO5300 AMOLED display** 410×502 over 80 MHz QSPI: band renderer (16-row strips, RGB565), anti-aliased NotoSans fonts (SMALL / MEDIUM / LARGE), rounded cards, circles, lines and progress bars.
+- **FT3168 capacitive touch** (I²C): tap, long tap, swipes ←/→/↑/↓.
+- **BOOT / PWR buttons**: debouncing, short and long (>0.7 s) press; the release of the button that woke the board from deep sleep is ignored.
+- **Application menu** (8 items): Faces, XiaoZhi AI, Stopwatch, Timer, Alarm, Steps, Settings, Battery/Diagnostics.
+- **Stopwatch**, **Timer** (presets 1/3/5/10/15/30/60 min, pause/resume, reset, vibration on completion), **Alarm** (time, on/off, wake from deep sleep, vibration).
+- **AXP2101 telemetry**: charging state, battery voltage (mV), VBUS presence, charge status; shown on faces and in the Battery app.
+- **Persistent settings** in the `selector` flash partition: watch face, brightness, alarm (time + on/off) with CRC32.
+- **Deep sleep** after 15 s of idle time on a watch face: display off, touch held in reset, watchdog disabled; wake-up by buttons or by an RTC timer at the next minute boundary; a minimal timer-wake path avoids initializing USB/display/touch.
+- **Dual-image**: stock ESP-IDF bootloader, WATCH in `factory`, original XiaoZhi v2.6.0 in `ota_0`/`ota_1`; launch XiaoZhi from the WATCH menu, return to WATCH by holding BOOT (~3 s) in XiaoZhi (patched build).
+- **Documentation**: detailed Russian-language board guide (pinout, display, power, examples, flashing), plus datasheets (PDF), schematics and mechanical drawings.
+
+---
+
+## Hardware platform
+
+| Component | Parameters | Use in WATCH |
 | --- | --- | --- |
-| MCU | ESP32-S3 (Xtensa LX7, 240 МГц) | 80 МГц в активном режиме |
-| Flash | 32 МБ (QIO, 80 МГц) | Dual-image таблица разделов, настройки |
-| PSRAM | 8 МБ (не используется) | — (намеренно не используем в WATCH) |
-| Дисплей | CO5300 AMOLED, 410×502, 600 нит, QSPI, смещение колонок 22 px | Драйвер `display.rs`, полосный рендер |
-| Тач | FT3168 (FT5x06-совместимый), I²C `0x38`, INT GPIO38, RESET GPIO9 | Драйвер `touch.rs`, жесты |
-| PMU | AXP2101, I²C `0x34` | ADC, заряд/напряжение VBUS/батареи |
-| RTC | PCF85063 (ATL), I²C `0x51` | Точное время/дата, пробуждение по минутам |
-| IMU | QMI8658C, I²C `0x6B` | Запланировано (шаги/подъём запястья) |
-| Аудио | ES8311 / ES7210 / NS4150B | Не используется в WATCH (использует XiaoZhi) |
-| Вибрация | Мотор GPIO18 (active high) | Паттерн 400 мс, 15 с для будильника/таймера |
-| USB | Native USB Serial/JTAG (GPIO19/20) | Логи, прошивка |
+| MCU | ESP32-S3 (Xtensa LX7, up to 240 MHz) | 80 MHz in active mode |
+| Flash | 32 MB (QIO, 80 MHz) | Dual-image partition table, settings |
+| PSRAM | 8 MB (unused) | Deliberately not used by WATCH |
+| Display | CO5300 AMOLED, 410×502, 600 nits, QSPI, 22 px column offset | `display.rs` driver, band renderer |
+| Touch | FT3168 (FT5x06-compatible), I²C `0x38`, INT GPIO38, RESET GPIO9 | `touch.rs` driver + gesture recognizer |
+| PMU | AXP2101, I²C `0x34` | ADC, charge state, battery/VBUS voltages |
+| RTC | PCF85063 (ATL), I²C `0x51` | Exact time/date, minute wake-ups |
+| IMU | QMI8658C, I²C `0x6B` | Planned (steps / wrist raise) |
+| Audio | ES8311 / ES7210 / NS4150B | Not used by WATCH (used by XiaoZhi) |
+| Vibration | Motor on GPIO18 (active high) | 400 ms pattern, 15 s for alarm/timer |
+| USB | Native USB Serial/JTAG (GPIO19/20) | Logs, flashing |
 
-### Распиновка (основное)
+### Pinout (main signals)
 
-| Сигнал | GPIO |
+| Signal | GPIO |
 | --- | --- |
 | I²C SCL / SDA | 14 / 15 |
 | BOOT (active low) / PWR (active high) | 0 / 10 |
@@ -73,171 +73,172 @@
 | Touch RESET / INT | 9 / 38 |
 | RTC INT | 39 |
 | IMU INT1 | 21 |
-| Мотор | 18 |
+| Motor | 18 |
 
-Полная карта: [`watch/src/board/pins.rs`](watch/src/board/pins.rs).
+Full pin map: [`watch/src/board/pins.rs`](watch/src/board/pins.rs).
 
 ---
 
-## Архитектура прошивки
+## Firmware architecture
 
 ```text
 watch/src/
-├── main.rs        — инициализация, state machine представлений (Face/FacePicker/Menu/App),
-│                    цикл событий, сон/пробуждение, вибрация
+├── main.rs        — init, view state machine (Face/FacePicker/Menu/App),
+│                    event loop, sleep/wake, vibration
 ├── apps.rs        — WatchState, Stats, StopwatchState, TimerState, AlarmState
-├── board/pins.rs  — карта GPIO (единый источник)
-├── display.rs     — драйвер CO5300 (QSPI, команды, окно, яркость), Screen::render полосами
-├── gfx.rs         — Band-рендерер: RGB565 blend, rect/round_rect, circle/ring, thick lines, текст
-├── fonts.rs       — сгенерированные антиалиасинговые шрифты (SMALL/MEDIUM/LARGE)
-├── ui.rs          — циферблаты, меню, экраны приложений
-├── input.rs       — Button: антидребезг 60 мс, Short/Long (700 мс)
+├── board/pins.rs  — GPIO map (single source of truth)
+├── display.rs     — CO5300 driver (QSPI, commands, window, brightness), Screen::render bands
+├── gfx.rs         — Band renderer: RGB565 blend, rect/round_rect, circle/ring, thick lines, text
+├── fonts.rs       — generated anti-aliased fonts (SMALL/MEDIUM/LARGE)
+├── ui.rs          — watch faces, menu, app screens
+├── input.rs       — Button: 60 ms debounce, Short/Long (700 ms)
 ├── touch.rs       — FT3168 + TouchTracker (Tap/LongPress/Swipe)
-├── power.rs       — AXP2101 (ADC-каналы, статус, проценты, напряжения)
-├── rtc.rs         — PCF85063 (чтение/запись BCD времени)
-├── settings.rs    — настройки в `selector` (0x720000) + слот XiaoZhi (0x721000)
-├── ota.rs         — запись/очистка `otadata` для переключения слота загрузки
-├── trig.rs        — таблица sin/cos для аналоговых стрелок
-└── tools/         — вспомогательные скрипты хоста (генератор шрифтов)
+├── power.rs       — AXP2101 (ADC channels, status, percent, voltages)
+├── rtc.rs         — PCF85063 (BCD read/write)
+├── settings.rs    — settings in `selector` (0x720000) + XiaoZhi slot (0x721000)
+├── ota.rs         — write/erase `otadata` for boot-slot switching
+├── trig.rs        — sin/cos table for analog hands
+└── tools/         — host helper scripts (font generator)
 ```
 
-**Рендеринг**: панель рисуется горизонтальными полосами по 16 строк. Для каждой полосы буфер RGB565 (13 КБ) очищается, заполняется примитивами с отсечением по границам и отправляется в CO5300 (окно `0x2A/0x2B`, RAMWR `0x2C`, данные `0x32` в Quad-режиме). Первый кадр после пробуждения рисуется при яркости 0, затем включается яркость — без зелёной вспышки GRAM.
+**Rendering**: the panel is drawn in horizontal bands of 16 rows. For each band the RGB565 buffer (13 KB) is cleared, filled with clipped primitives and pushed to the CO5300 (window `0x2A/0x2B`, RAMWR `0x2C`, pixel data `0x32` in Quad mode). The first frame after wake-up is rendered at brightness 0; brightness is enabled only after the whole frame has been written — this eliminates the green uninitialized-GRAM flash.
 
-**Зависимости**: `esp-hal 1.3.0` (`esp32s3`, `unstable`, `rt`), `embassy-executor 0.10.0`, `embassy-time 0.5.2`, `esp-rtos 0.5.0`, `esp-bootloader-esp-idf 0.7.0`, `esp-log 0.1.0`, `esp-backtrace 0.21.0`, `log 0.4`; тулчейн `esp` (Xtensa Rust 1.100.0.0, устанавливается `espup`).
+**Dependencies**: `esp-hal 1.3.0` (`esp32s3`, `unstable`, `rt`), `embassy-executor 0.10.0`, `embassy-time 0.5.2`, `esp-rtos 0.5.0`, `esp-bootloader-esp-idf 0.7.0`, `esp-log 0.1.0`, `esp-backtrace 0.21.0`, `log 0.4`; toolchain `esp` (Xtensa Rust 1.100.0.0 via `espup`).
 
 ---
 
-## Управление
+## Controls
 
-### Кнопки
+### Buttons
 
-| Действие | Циферблат | Меню | Выбор циферблата | Приложение |
+| Action | Watch face | Menu | Face picker | Application |
 | --- | --- | --- | --- | --- |
-| **BOOT** коротко | следующий циферблат | следующий пункт | следующий циферблат | основное действие |
-| **PWR** коротко | открыть меню | выбрать пункт | подтвердить выбор | вторичное действие / назад |
-| **BOOT** долго | — | — | — | в будильнике: ON/OFF |
-| **PWR** долго | — | на циферблат | подтвердить | назад в меню |
+| **BOOT** short | next face | next item | next face | primary action |
+| **PWR** short | open menu | select item | confirm selection | secondary action / back |
+| **BOOT** long | — | — | — | Alarm: ON/OFF |
+| **PWR** long | — | back to face | confirm | back to menu |
 
-### Сенсор (FT3168)
+### Touch (FT3168)
 
-| Жест | Циферблат | Меню | Выбор циферблата | Приложение |
+| Gesture | Watch face | Menu | Face picker | Application |
 | --- | --- | --- | --- | --- |
-| **Свайп ← / →** | след./пред. циферблат | → назад на циферблат | листать циферблаты | ← вторичное, → назад |
-| **Свайп ↑** | открыть меню | следующий пункт | подтвердить | — |
-| **Свайп ↓** | выбор циферблата | предыдущий пункт | подтвердить | — |
-| **Тап** | — | открыть строку по координате | подтвердить | основное действие |
-| **Долгий тап** | выбор циферблата | — | — | в будильнике ON/OFF |
+| **Swipe ← / →** | next / previous face | → back to face | cycle faces | ← secondary, → back |
+| **Swipe ↑** | open menu | next item | confirm | — |
+| **Swipe ↓** | open face picker | previous item | confirm | — |
+| **Tap** | — | open row by coordinates | confirm | primary action |
+| **Long tap** | open face picker | — | — | Alarm: ON/OFF |
 
-Примечание: при пробуждении из deep sleep кнопкой её отпускание игнорируется — действие не запускается.
+Note: when woken from deep sleep by a button, its release is ignored — no action is triggered.
 
-### Приложения: действия
+### App actions
 
-- **Секундомер**: BOOT/тап — старт/стоп; PWR/свайп ← — сброс; удержание PWR / свайп → — назад.
-- **Таймер**: в покое BOOT/тап — выбор длительности, PWR/свайп ← — старт; в работе BOOT/тап — пауза/продолжить, PWR/свайп ← — сброс; по истечении — вибрация, `TIME UP`, автопереход на экран; OK — BOOT/PWR/тап; удержание PWR — назад.
-- **Будильник**: BOOT/тап — +час, PWR/свайп ← — +минута, долгий BOOT/тап — ON/OFF, удержание PWR / свайп → — назад. Срабатывает из deep sleep на границе минуты (вибрация 15 с, `ALARM!`).
-- **Настройки**: BOOT/тап — яркость (15/30/45/65/85/100 %), PWR/свайп ← — назад; значение сохраняется.
-- **XiaoZhi AI**: экран подтверждения; PWR/тап — записать `otadata` и перезагрузиться в XiaoZhi; BOOT/свайп → — назад.
-- **Шаги**: пока `0` — требуется драйвер QMI8658 (следующий этап).
-- **Батарея**: процент, напряжение батареи, статус (заряд/USB/от батареи), VBUS, адрес PMU.
-
----
-
-## Циферблаты и приложения
-
-- **Minimal**: день недели (акцент), дата, крупное `ЧЧ:ММ` (LARGE 96 px), секунды, разделитель, `STEPS` и `BATTERY` (реальный заряд AXP2101).
-- **Info Dashboard**: время слева, день/дата/секунды справа; карточки `BATTERY`, `STEPS` (цель 8000), `ALARM`, `TIMER`; полоса прогресса дня.
-- **Analog Classic**: внешние кольца, 60 минутных меток (часовые — толще, 12 часов — акцент), цифры 12/3/6/9, стрелки, центральная втулка, дата и строка `STEPS … BAT …%`.
-- **Меню**: 8 строк с цветными иконками-плитками, подсветка выбранного пункта, время в заголовке.
-- **Выбор циферблата**: полноэкранное превью + верхняя плашка `BOOT: NEXT  PWR: SET`.
-
-Шрифты генерируются скриптом [`watch/tools/gen_fonts.py`](watch/tools/gen_fonts.py) из NotoSans (Regular 17 px, Bold 26 px, Display Bold 96 px для цифр) в виде 8-битных alpha-масок.
+- **Stopwatch**: BOOT/tap — start/stop; PWR/swipe ← — reset; hold PWR / swipe → — back.
+- **Timer**: idle — BOOT/tap cycles duration, PWR/swipe ← starts; running — BOOT/tap pauses/resumes, PWR/swipe ← resets; on expiry — vibration, `TIME UP`, automatic screen switch; acknowledge with BOOT/PWR/tap; hold PWR — back.
+- **Alarm**: BOOT/tap — hour +1, PWR/swipe ← — minute +1, long BOOT/tap — ON/OFF, hold PWR / swipe → — back. Wakes from deep sleep at the minute boundary (15 s vibration, `ALARM!`).
+- **Settings**: BOOT/tap — brightness (15/30/45/65/85/100 %), PWR/swipe ← — back; value is persisted.
+- **XiaoZhi AI**: confirmation screen; PWR/tap — write `otadata` and reboot into XiaoZhi; BOOT/swipe → — back.
+- **Steps**: shows `0` for now — requires the QMI8658 driver (next stage).
+- **Battery**: percentage, battery voltage, status (charging/USB/on battery), VBUS, PMU address.
 
 ---
 
-## Энергосбережение и глубокий сон
+## Watch faces and apps
 
-1. **Активный режим**: CPU 80 МГц, опрос RTC каждые ~300 мс, PMU каждые 2 с, обновление экрана при смене секунды/данных.
-2. **Условие сна**: представление `Face`, нет активного будильника/таймера, секундомер остановлен, прошло **15 с** без ввода.
-3. **Подготовка**: яркость 0, мотор выключен, TP_RESET удерживается в низком уровне, RWDT выключается, через `LowPower::set_wakeup_deadline()` ставится будильник на следующую границу минуты (+300 мс), затем `sleep_deep(RtcSleepConfig::default())` (важно: не `deep()`, иначе RTC-регулятор выключен и таймер не будит).
-4. **Пробуждение кнопками** (BOOT/PWR, GPIO wake через low-power path): полный запуск, загрузка настроек, отрисовка, первый кадр при яркости 0.
-5. **Пробуждение по RTC-таймеру**: минимальный путь — только I2C, flash/настройки, RTC, конфигурация кнопок; без USB, экрана и тача. Если время совпало с включённым будильником — полный путь, `ALARM!` и вибрация; иначе плата сразу снова уходит в сон до следующей минуты.
-6. **Сохранение состояния**: циферблат, яркость и будильник хранятся в `selector` и переживают сон/сброс.
+- **Minimal**: weekday (accent), date, large `HH:MM` (LARGE 96 px), seconds, divider, `STEPS` and real AXP2101 battery level.
+- **Info Dashboard**: clock on the left, weekday/date/seconds on the right; `BATTERY`, `STEPS` (goal 8000), `ALARM`, `TIMER` tiles; day progress bar.
+- **Analog Classic**: outer rings, 60 minute ticks (hour markers thicker, 12 o'clock accent), 12/3/6/9 numerals, hands, center hub, date and `STEPS … BAT …%` footer.
+- **Menu**: 8 rows with colored icon tiles, selected-item highlight, current time in the header.
+- **Face picker**: full-screen preview + top banner `BOOT: NEXT  PWR: SET`.
 
-> Замечания для разработки: при спящей плате USB-порт отсутствует — нажмите BOOT/PWR для пробуждения перед прошивкой. `esp_log::init_usb!` держит WakeLock и не даёт использовать light sleep, но deep sleep работает.
+Fonts are generated by [`watch/tools/gen_fonts.py`](watch/tools/gen_fonts.py) from NotoSans (Regular 17 px, Bold 26 px, Display Bold 96 px for digits) as 8-bit alpha masks.
 
 ---
 
-## Dual-image: WATCH + оригинальный XiaoZhi AI
+## Power management and deep sleep
 
-Проект использует штатный загрузчик ESP-IDF из оригинальной прошивки XiaoZhi и собственную таблицу разделов на 32 МБ:
+1. **Active mode**: CPU at 80 MHz, RTC poll every ~300 ms, PMU poll every 2 s, screen refresh when seconds/data change.
+2. **Sleep condition**: view is `Face`, no active alarm/timer/ring, stopwatch stopped, and **15 s** without input.
+3. **Preparation**: brightness 0, motor off, TP_RESET held low, RWDT disabled; `LowPower::set_wakeup_deadline()` schedules the next minute boundary (+300 ms), then `sleep_deep(RtcSleepConfig::default())` (note: not `deep()`, which turns off the RTC regulator and breaks timer wake-up).
+4. **Button wake-up** (BOOT/PWR via GPIO wake low-power path): full boot, settings reload, first frame at brightness 0, then brightness on.
+5. **RTC-timer wake-up**: minimal path — only I²C, flash/settings, RTC, button wake configuration; no USB, display or touch. If the time matches an enabled alarm — full path, `ALARM!` and vibration; otherwise the chip goes straight back to sleep until the next minute.
+6. **Persistence**: watch face, brightness and alarm are stored in `selector` and survive sleep/reset.
 
-| Раздел | Смещение | Размер | Тип | Назначение |
+> Development notes: while the board sleeps the USB port is absent — press BOOT/PWR to wake it before flashing. `esp_log::init_usb!` holds a WakeLock and prevents light sleep, but deep sleep still works.
+
+---
+
+## Dual-image: WATCH + original XiaoZhi AI
+
+The project uses the stock ESP-IDF bootloader from the original XiaoZhi firmware and a custom 32 MB partition table:
+
+| Partition | Offset | Size | Type | Purpose |
 | --- | --- | --- | --- | --- |
-| `nvs` | `0x009000` | 16 КБ | data/nvs | NVS XiaoZhi |
-| `otadata` | `0x00d000` | 8 КБ | data/ota | выбор слота (`seq=1` → `ota_0`, `seq=2` → `ota_1`) |
-| `phy_init` | `0x00f000` | 4 КБ | data/phy | калибровка PHY |
-| `ota_0` | `0x020000` | 3 МБ | app/ota_0 | XiaoZhi слот 0 |
-| `ota_1` | `0x320000` | 3 МБ | app/ota_1 | XiaoZhi слот 1 (OTA) |
-| `factory` | `0x620000` | 1 МБ | app/factory | **WATCH** (no_std Rust) |
-| `selector` | `0x720000` | 64 КБ | data/0x82 | настройки WATCH (`+0x000`) и слот XiaoZhi (`+0x1000`) |
-| `assets` | `0x800000` | 8 МБ | data/0x82 | ассеты XiaoZhi |
+| `nvs` | `0x009000` | 16 KB | data/nvs | XiaoZhi NVS |
+| `otadata` | `0x00d000` | 8 KB | data/ota | boot slot selection (`seq=1` → `ota_0`, `seq=2` → `ota_1`) |
+| `phy_init` | `0x00f000` | 4 KB | data/phy | PHY calibration |
+| `ota_0` | `0x020000` | 3 MB | app/ota_0 | XiaoZhi slot 0 |
+| `ota_1` | `0x320000` | 3 MB | app/ota_1 | XiaoZhi slot 1 (OTA) |
+| `factory` | `0x620000` | 1 MB | app/factory | **WATCH** (no_std Rust) |
+| `selector` | `0x720000` | 64 KB | data/0x82 | WATCH settings (`+0x000`) and XiaoZhi slot (`+0x1000`) |
+| `assets` | `0x800000` | 8 MB | data/0x82 | XiaoZhi assets |
 
-**Логика загрузки:**
-- пустой `otadata` (0xFF) → загрузчик ESP-IDF запускает `factory` → **WATCH**;
-- валидная запись `otadata` (`ota_seq`, `ota_state=2`, CRC32 только по `ota_seq`; для seq=1 CRC `0x4743989A`) → **XiaoZhi** из `ota_0`/`ota_1`;
-- запуск XiaoZhi из меню WATCH: `ota.rs` стирает оба сектора `otadata` и пишет запись для слота, прочитанного из `selector+0x1000` (`magic "XZLT"`, 0 — `ota_0`, 1 — `ota_1`), затем `software_reset()`;
-- **выход из XiaoZhi в WATCH** (патч в исходниках XiaoZhi v2.6.0 для платы): долгое удержание кнопки BOOT (~3 с) сохраняет активный OTA-слот в `selector+0x1000`, стирает `otadata` (`0xd000..0xf000`) и вызывает `esp_restart()` — загрузчик уходит в `factory` (WATCH). **Проверено в железе:** запуск XiaoZhi из меню и возврат в WATCH удержанием BOOT работают.
+**Boot logic:**
+- empty `otadata` (0xFF) → ESP-IDF bootloader starts `factory` → **WATCH**;
+- valid `otadata` (`ota_seq`, `ota_state=2`, CRC32 over the 4 LE bytes of `ota_seq` only; for seq=1 CRC = `0x4743989A`) → **XiaoZhi** from `ota_0`/`ota_1`;
+- launching XiaoZhi from the WATCH menu: `ota.rs` erases both `otadata` sectors and writes an entry for the slot stored at `selector+0x1000` (magic `"XZLT"`, 0 = `ota_0`, 1 = `ota_1`), then `software_reset()`;
+- **exit from XiaoZhi to WATCH** (patch in the XiaoZhi v2.6.0 source for this board): holding BOOT for ~3 s saves the active OTA slot to `selector+0x1000`, erases `otadata` (`0xd000..0xf000`) and calls `esp_restart()` — the bootloader falls back to `factory` (WATCH). **Verified on hardware:** launching XiaoZhi from the menu and returning to WATCH by holding BOOT both work.
 
-Патч XiaoZhi: `main/boards/waveshare/esp32-s3-touch-amoled-2.06/esp32-s3-touch-amoled-2.06.cc` (обработчик `boot_button_.OnLongPress` + `boot_button_(BOOT_BUTTON_GPIO, false, 3000)`). Сборка патч-версии выполняется из исходников XiaoZhi v2.6.0 с ESP-IDF v6.1; в таблицу разделов записываются app в `ota_0` и `assets` в `assets`, штатный загрузчик и таблица разделов не перезаписываются.
+XiaoZhi source patch: `main/boards/waveshare/esp32-s3-touch-amoled-2.06/esp32-s3-touch-amoled-2.06.cc` (`boot_button_.OnLongPress` handler + `boot_button_(BOOT_BUTTON_GPIO, false, 3000)`). The patched image is built from XiaoZhi v2.6.0 source with ESP-IDF v6.1; only the app (`ota_0`) and assets are written, the stock bootloader and partition table remain untouched.
 
 ---
 
-## Структура репозитория
+## Repository structure
 
 ```text
 .
-├── README.md                  — этот файл (обзор проекта)
-├── PLAN.md                    — подробный план, архитектура, бюджет энергии, фазы
-├── CHECKLIST.md               — чеклист, статусы фаз, журналы измерений и решений
+├── README.md                  — this file (English, primary)
+├── README.ru.md               — full Russian version
+├── PLAN.md                    — detailed plan, architecture, energy budget, phases (RU)
+├── CHECKLIST.md               — checklist, phase statuses, measurement/decision/session logs (RU)
 ├── LICENSE                    — MIT
-├── ESP32-S3-Touch-AMOLED-2.06/ — подробная русскоязычная документация по плате
+├── ESP32-S3-Touch-AMOLED-2.06/ — detailed board documentation (RU)
 │   ├── README.md, QUICKSTART.md
-│   ├── 01-hardware/           — распиновка, питание, периферия, дисплей/UI-спека, чертежи, STEP
-│   ├── 02-software/           — ESP-IDF, Arduino, factory, XiaoZhi, прошивка
-│   └── 03-reference/          — даташиты PDF, ресурсы, FAQ, troubleshooting
-└── watch/                     — прошивка WATCH (Rust, no_std)
+│   ├── 01-hardware/           — pinout, power, peripherals, display/UI spec, drawings, STEP
+│   ├── 02-software/           — ESP-IDF, Arduino, factory firmware, XiaoZhi, flashing
+│   └── 03-reference/          — datasheets PDF, resources, FAQ, troubleshooting
+└── watch/                     — WATCH firmware (Rust, no_std)
     ├── Cargo.toml, Cargo.lock, .cargo/config.toml
-    ├── src/                   — исходники (см. «Архитектура»)
-    └── tools/gen_fonts.py     — генератор шрифтов
+    ├── src/                   — sources (see “Firmware architecture”)
+    └── tools/gen_fonts.py     — font generator
 ```
 
 ---
 
-## Сборка и прошивка
+## Build and flash
 
-### Требования
+### Requirements
 
-- Rust с тулчейном Xtensa: `espup install` (Xtensa Rust 1.100.0.0 / `esp`), `espflash 4.7.0`, standalone `esptool 5.7.0` (для записи merged-образов и разделов), `pyserial` (для сброса/логов).
-- Окружение:
+- Rust with the Xtensa toolchain: `espup install` (Xtensa Rust 1.100.0.0 / `esp`), `espflash 4.7.0`, standalone `esptool 5.7.0` (for merged images / partition writes), `pyserial` (reset/log capture).
+- Environment:
   ```bash
   export PATH="$HOME/.cargo/bin:$PATH"
   . "$HOME/export-esp.sh"
   ```
 
-### Сборка
+### Build
 
 ```bash
 cd watch
 cargo +esp build --release
 ```
 
-### Вариант A — полная прошивка (WATCH как единственный/основной образ)
+### Option A — full flash (WATCH as the only image)
 
 ```bash
 espflash flash --chip esp32s3 --port /dev/ttyACM1 target/xtensa-esp32s3-none-elf/release/watch
 ```
 
-### Вариант B — запись WATCH в `factory` dual-image (рекомендуется)
+### Option B — write WATCH into `factory` of the dual-image layout (recommended)
 
 ```bash
 espflash save-image --chip esp32s3 --flash-size 32mb --flash-mode qio --flash-freq 80mhz \
@@ -247,59 +248,63 @@ esptool --chip esp32s3 --port /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_de
   --baud 460800 write-flash --flash-size 32MB 0x620000 /tmp/opencode/watch_app.bin
 ```
 
-> Не используйте `espflash flash` для dual-image: он перезапишет загрузчик и таблицу разделов.  
-> Если плата спит (USB-порт отсутствует), нажмите **BOOT** или **PWR** для пробуждения.  
-> Сброс без перепрошивки: импульс RTS/DTR через pyserial (`USB_UART_CHIP_RESET`).
+> Do not use `espflash flash` for the dual-image layout: it overwrites the bootloader and partition table.  
+> If the board is sleeping (USB port absent), press **BOOT** or **PWR** to wake it.  
+> Reset without reflashing: an RTS/DTR pulse via pyserial (`USB_UART_CHIP_RESET`).
 
-### Вернуть WATCH после запуска XiaoZhi
+### Returning to WATCH after launching XiaoZhi
 
-- В пропатченном XiaoZhi: удерживать **BOOT** ~3 с.
-- Вручную: перевести плату в download mode (BOOT + сброс/переподключение USB) и стереть `otadata`:
+- In the patched XiaoZhi build: hold **BOOT** for ~3 s.
+- Manually: enter download mode (BOOT + reset / replug USB) and erase `otadata`:
   ```bash
   esptool --chip esp32s3 --port <PORT> --baud 460800 write-flash --flash-size 32MB 0xd000 otadata_blank.bin
   ```
-  где `otadata_blank.bin` — 8192 байта `0xFF`.
+  where `otadata_blank.bin` is 8192 bytes of `0xFF`.
+
+### Building the patched XiaoZhi (optional)
+
+The exit patch lives in the XiaoZhi v2.6.0 source tree (`main/boards/waveshare/esp32-s3-touch-amoled-2.06/esp32-s3-touch-amoled-2.06.cc`). Build with ESP-IDF v6.1 (`python scripts/build.py waveshare/esp32-s3-touch-amoled-2.06`) and write `build/xiaozhi.bin` to `ota_0` (`0x20000`) and `build/generated_assets.bin` to `assets` (`0x800000`).
 
 ---
 
-## Документация
+## Documentation
 
-Подробное руководство по плате лежит в [`ESP32-S3-Touch-AMOLED-2.06/`](ESP32-S3-Touch-AMOLED-2.06/):
+Detailed board documentation lives in [`ESP32-S3-Touch-AMOLED-2.06/`](ESP32-S3-Touch-AMOLED-2.06/) (Russian):
 
-- [README.md](ESP32-S3-Touch-AMOLED-2.06/README.md) — обзор платы и карта документации;
-- [QUICKSTART.md](ESP32-S3-Touch-AMOLED-2.06/QUICKSTART.md) — быстрый старт;
-- `01-hardware/` — распиновка, питание, периферия, спецификация дисплея и UI, механический чертёж PDF/PNG, STEP-модель;
-- `02-software/` — ESP-IDF, Arduino, заводская прошивка, XiaoZhi AI, прошивка/восстановление;
-- `03-reference/datasheets/` — даташиты PDF (ESP32-S3, CO5300, FT3168, AXP2101, PCF85063, QMI8658, ES8311/ES7210 и др.), ресурсы, FAQ, troubleshooting.
+- [README.md](ESP32-S3-Touch-AMOLED-2.06/README.md) — board overview and documentation map;
+- [QUICKSTART.md](ESP32-S3-Touch-AMOLED-2.06/QUICKSTART.md) — quick start;
+- `01-hardware/` — pinout, power, peripherals, display & UI specification, mechanical drawing PDF/PNG, STEP model;
+- `02-software/` — ESP-IDF, Arduino, factory firmware, XiaoZhi AI, flashing & recovery;
+- `03-reference/datasheets/` — PDF datasheets (ESP32-S3, CO5300, FT3168, AXP2101, PCF85063, QMI8658, ES8311/ES7210, etc.), resources, FAQ, troubleshooting.
 
-Плановые документы: [`PLAN.md`](PLAN.md) (архитектура, бюджет энергии, фазы) и [`CHECKLIST.md`](CHECKLIST.md) (детальный чеклист и журнал сессий/измерений).
+Project planning: [`PLAN.md`](PLAN.md) (architecture, energy budget, phases, Russian) and [`CHECKLIST.md`](CHECKLIST.md) (detailed checklist and session/measurement logs, Russian).
 
 ---
 
-## Статус и план
+## Status and roadmap
 
-| Блок | Статус |
+| Area | Status |
 | --- | --- |
-| Каркас WATCH: тулчейн, сборка, логирование, I2C, кнопки, RWDT | ✅ работает |
-| Драйвер CO5300 + полосный рендерер + шрифты | ✅ подтверждено визуально |
-| Три циферблата, меню, превью Faces, навигация | ✅ подтверждено |
-| Тач FT3168 + жесты | ✅ подтверждено |
-| Приложения: Секундомер, Таймер, Будильник, Настройки, Батарея | ✅ работают |
-| AXP2101: заряд, %, напряжение, VBUS | ✅ работает |
-| Настройки в `selector` | ✅ работает |
-| Deep sleep (15 с), пробуждение кнопками и RTC-минутой, будильник из сна | ✅ подтверждено |
-| XiaoZhi: запуск из меню (`otadata`) | ✅ работает |
-| XiaoZhi: патч выхода (удержание BOOT 3 с) | ✅ собрано с ESP-IDF v6.1 и проверено в железе |
-| Шаги (QMI8658), wrist raise | 📋 запланировано |
-| Замеры тока (deep sleep ≤ 100 мкА, автономность ≥ 7 суток) | 📋 нужен измеритель тока |
-| Патч NTP → PCF85063 в XiaoZhi (опционально) | 📋 запланировано |
+| WATCH skeleton: toolchain, build, logging, I2C, buttons, RWDT | ✅ works |
+| CO5300 driver + band renderer + fonts | ✅ visually verified |
+| Three watch faces, menu, face picker, navigation | ✅ verified |
+| FT3168 touch + gestures | ✅ verified |
+| Apps: Stopwatch, Timer, Alarm, Settings, Battery | ✅ working |
+| AXP2101: charge, %, voltage, VBUS | ✅ working |
+| Settings in `selector` | ✅ working |
+| Deep sleep (15 s), button & RTC-minute wake, alarm from sleep | ✅ verified |
+| XiaoZhi: launch from menu (`otadata`) | ✅ working |
+| XiaoZhi: exit patch (hold BOOT 3 s) | ✅ built with ESP-IDF v6.1 and verified on hardware |
+| Steps (QMI8658), wrist raise | 📋 planned |
+| Current measurements (deep sleep ≤ 100 µA, ≥ 7 days autonomy) | 📋 needs a current meter |
+| Optional NTP → PCF85063 patch in XiaoZhi | 📋 planned |
 
-Известные ограничения текущей dev-сборки: секундомер/таймер не переживают deep sleep (при работе приложения сон отключён); приложение «Шаги» — заглушка до добавления драйвера QMI8658; USB-логирование включено в активном режиме и удерживает WakeLock (в минимальном пути пробуждения по таймеру не инициализируется).
+Known limitations of the current dev build: stopwatch/timer state does not survive deep sleep (sleep is disabled while those apps are active); Steps is a placeholder until the QMI8658 driver is added; USB logging is enabled in active mode and holds a WakeLock (not initialized on the minimal timer-wake path).
 
 ---
 
-## Лицензия
+## License
 
 [MIT](LICENSE) © 2026 xISPx
 
-Проект использует открытые компоненты: `esp-hal` / Embassy (MIT/Apache-2.0), оригинальный XiaoZhi ESP32 (MIT), шрифты Noto Sans (SIL OFL 1.1), а также документацию и даташиты Waveshare/Espressif (соответствующие лицензии правообладателей).
+Open-source components used: `esp-hal` / Embassy (MIT/Apache-2.0), original XiaoZhi ESP32 (MIT), Noto Sans fonts (SIL OFL 1.1), and Waveshare/Espressif documentation and datasheets under their respective licenses.
