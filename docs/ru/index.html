@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESP32-S3-Touch-AMOLED-2.06 — Rust Watch — онлайн-прошивальщик</title>
+  <meta name="description" content="Онлайн-прошивальщик no_std Rust прошивки умных часов ESP32-S3-Touch-AMOLED-2.06 — Rust Watch и пропатченного XiaoZhi AI через браузер (Web Serial).">
+  <script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js"></script>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="wrap">
+    <nav class="lang-nav" aria-label="Язык">
+      <a href="../">EN</a>
+      <a href="./" class="active" aria-current="page">RU</a>
+    </nav>
+
+    <header class="hero">
+      <span class="badge"><span class="dot orange"></span> v0.1.0 · Web Serial · ESP32-S3</span>
+      <h1>ESP32-S3-Touch-AMOLED-2.06 — Rust Watch</h1>
+      <p class="sub">Онлайн-прошивальщик прошивки умных часов на <b>no_std Rust</b> для платы <b>Waveshare ESP32-S3-Touch-AMOLED-2.06</b>: 3 циферблата, меню, тач и кнопки, приложения, шаги, deep sleep и пропатченный <b>XiaoZhi AI</b> v2.6.0.</p>
+      <div class="pill-row">
+        <span class="pill">esp-hal 1.3 + Embassy</span>
+        <span class="pill">CO5300 AMOLED 410×502</span>
+        <span class="pill">FT3168 touch</span>
+        <span class="pill">AXP2101 · PCF85063 · QMI8658C</span>
+      </div>
+    </header>
+
+    <div class="card notice">
+      <b>Как это работает:</b> прошивка идёт прямо из браузера через <b>Web Serial API</b> — ничего устанавливать на ПК не нужно. Нужен <b>Chrome или Edge для компьютера</b> (Windows / Linux / macOS) и кабель USB с передачей данных. Страница должна быть открыта по HTTPS (GitHub Pages уже использует HTTPS).
+    </div>
+
+    <div class="grid">
+      <section class="card option">
+        <span class="pill">Рекомендуется · первая установка</span>
+        <h2>Полный образ</h2>
+        <div class="meta">16 МБ · прошивается с адреса 0x0 · v0.1.0</div>
+        <ul>
+          <li>WATCH (Rust) — в разделе <code>factory</code></li>
+          <li>Пропатченный XiaoZhi AI v2.6.0 — в <code>ota_0</code></li>
+          <li>Ассеты XiaoZhi, загрузчик ESP-IDF, dual-image таблица</li>
+          <li><b>Сбросит</b> настройки WATCH и Wi‑Fi XiaoZhi</li>
+        </ul>
+        <div class="install-wrap">
+          <esp-web-install-button manifest="../manifest-full.json">
+            <button slot="activate" class="btn">Прошить полный образ</button>
+            <span slot="unsupported">Ваш браузер не поддерживает Web Serial. Откройте страницу в Chrome или Edge на компьютере.</span>
+            <span slot="not-allowed">Прошивка доступна только по HTTPS в Chrome / Edge. Откройте страницу по адресу https://xispx.github.io/ESP32-S3-Touch-AMOLED-2.06-Rust/ru/</span>
+          </esp-web-install-button>
+        </div>
+      </section>
+
+      <section class="card option">
+        <span class="pill">Обновление · настройки сохраняются</span>
+        <h2>Только часы (WATCH)</h2>
+        <div class="meta">292 КБ · запись в <code>factory</code> по адресу 0x620000</div>
+        <ul>
+          <li>Требуется, чтобы dual-image уже был установлен (после полного образа)</li>
+          <li>Сохраняет циферблат, яркость, будильник</li>
+          <li>XiaoZhi и его Wi‑Fi настройки не трогает</li>
+          <li>Идеально для обновления Rust‑прошивки</li>
+        </ul>
+        <div class="install-wrap">
+          <esp-web-install-button manifest="../manifest-watch.json">
+            <button slot="activate" class="btn update">Обновить только часы</button>
+            <span slot="unsupported">Ваш браузер не поддерживает Web Serial. Откройте страницу в Chrome или Edge на компьютере.</span>
+            <span slot="not-allowed">Прошивка доступна только по HTTPS в Chrome / Edge.</span>
+          </esp-web-install-button>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Как прошить</h2>
+      <ol class="steps">
+        <li><strong>Разбудите плату.</strong> Если она спит, нажмите <strong>BOOT</strong> или <strong>PWR</strong> — экран загорится, и USB‑порт появится в системе. Подключите плату USB‑кабелем к компьютеру.</li>
+        <li><strong>Нажмите кнопку прошивки</strong> выше. Откроется окно выбора последовательного порта.</li>
+        <li><strong>Выберите порт Espressif</strong> — <code>USB JTAG/serial debug unit</code> (Linux: <code>/dev/ttyACM*</code>; Windows: <code>COMx</code>) и нажмите «Подключиться» / Connect.</li>
+        <li><strong>Дождитесь завершения.</strong> Не отключайте USB во время записи (обычно 1–3 минуты для полного образа). После прошивки плата перезагрузится в WATCH.</li>
+      </ol>
+      <p style="margin-top:14px">Если порт не появляется или подключение не удаётся: закройте другие программы, использующие порт (монитор, IDE, esptool); проверьте кабель; либо переведите плату вручную в режим загрузки — зажмите <strong>BOOT</strong>, передёрните USB (или нажмите сброс), отпустите BOOT — и нажмите кнопку прошивки ещё раз.</p>
+    </section>
+
+    <section class="card">
+      <div class="two-col">
+        <div>
+          <h2>После прошивки</h2>
+          <p><b>WATCH</b> запускается автоматически: циферблат Minimal, яркость 45 %, часы синхронизированы с RTC PCF85063.</p>
+          <ul class="plain">
+            <li><b>BOOT</b> коротко — следующий циферблат / пункт меню / действие; удержание — ON/OFF будильника, сброс шагов, выход из XiaoZhi (~3 с).</li>
+            <li><b>PWR</b> коротко — меню / выбор / назад; удержание — назад на циферблат.</li>
+            <li><b>Тач</b>: свайпы ←/→ — циферблаты, ↑ — меню, ↓ — выбор циферблата, тап — действие, долгий тап — выбор циферблата.</li>
+            <li>Через 15 с простоя — deep sleep; пробуждение кнопкой BOOT/PWR или RTC‑таймером на границе минуты.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>XiaoZhi AI</h2>
+          <p><b>Меню → XiaoZhi AI → PWR</b> (запуск). При первом запуске нужна сеть Wi‑Fi <b>2,4 ГГц</b>: подключитесь к точке доступа <code>Xiaozhi‑xxxx</code>, откройте <code>http://192.168.4.1</code>, введите Wi‑Fi, затем привяжите устройство в <a href="https://xiaozhi.me/" target="_blank" rel="noopener">xiaozhi.me</a> по 6‑значному коду.</p>
+          <p><b>Выход обратно в WATCH:</b> удерживайте кнопку <b>BOOT ~3 секунды</b> — пропатченный XiaoZhi сохранит активный слот, сотрёт <code>otadata</code> и перезагрузится в часы.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Дополнительно</h2>
+      <details open>
+        <summary>Ручная прошивка (esptool) и другие файлы</summary>
+        <p>Если браузерная прошивка недоступна, используйте полный образ из релиза и <code>esptool</code>:</p>
+        <pre>esptool --chip esp32s3 --port /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_* \
+  --baud 460800 write-flash --flash-size 32MB 0x0 \
+  ESP32-S3-Touch-AMOLED-2.06-Rust-Watch_full_16MB.bin</pre>
+        <p>Подробная инструкция (варианты A/B/C, адреса разделов, Windows/Linux, очистка <code>otadata</code>/<code>selector</code>): <a href="../FLASHING_RU.md">FLASHING_RU.md</a>. Все файлы релиза: <a href="https://github.com/xISPx/ESP32-S3-Touch-AMOLED-2.06-Rust/releases/tag/v0.1.0" target="_blank" rel="noopener">GitHub Releases v0.1.0</a>.</p>
+      </details>
+      <details>
+        <summary>Исходники, документация и контрольные суммы</summary>
+        <p>Исходники прошивки, README (EN/RU), PLAN, CHECKLIST, подробная документация по плате и даташиты: <a href="https://github.com/xISPx/ESP32-S3-Touch-AMOLED-2.06-Rust" target="_blank" rel="noopener">github.com/xISPx/ESP32-S3-Touch-AMOLED-2.06-Rust</a>.</p>
+        <p>SHA‑256 файлов прошивки: <a href="../firmware/SHA256SUMS.txt">firmware/SHA256SUMS.txt</a>.</p>
+      </details>
+      <details>
+        <summary>Ограничения текущей версии</summary>
+        <p>Шаги считаются программным педометром по акселерометру QMI8658C, пока часы бодрствуют (в deep sleep не считаются), счётчик сохраняется в RTC‑памяти. Секундомер и таймер не переживают deep sleep. Подъём запястья пока не реализован. Полный образ перезаписывает первые 16 МБ flash: настройки WATCH и Wi‑Fi XiaoZhi сбрасываются.</p>
+      </details>
+    </section>
+
+    <footer>
+      <p>Waveshare ESP32-S3-Touch-AMOLED-2.06 · Rust Watch v0.1.0 · <a href="https://github.com/xISPx/ESP32-S3-Touch-AMOLED-2.06-Rust">исходники и документация</a> · MIT · <a href="../">English version</a></p>
+      <p>Старая «Игротека» сохранена в ветке <a href="https://github.com/xISPx/Igroteka/tree/igroteka-legacy">igroteka-legacy</a>.</p>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://esphome.github.io/esp-web-tools/manifest.schema.json",
+  "name": "ESP32-S3 Rust Watch + XiaoZhi AI (full image)",
+  "version": "0.1.0",
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "firmware/ESP32-S3-Touch-AMOLED-2.06-Rust-Watch_full_16MB.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

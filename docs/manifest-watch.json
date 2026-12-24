@@ -1,0 +1,16 @@
+{
+  "$schema": "https://esphome.github.io/esp-web-tools/manifest.schema.json",
+  "name": "ESP32-S3 Rust Watch (WATCH only update)",
+  "version": "0.1.0",
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "firmware/watch_app_factory_0x620000.bin",
+          "offset": 6422528
+        }
+      ]
+    }
+  ]
+}

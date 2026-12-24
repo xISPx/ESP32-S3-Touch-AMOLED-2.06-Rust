@@ -4,6 +4,7 @@ watch/target/
 
 # Binaries / logs / temporary files
 *.bin
+!docs/firmware/*.bin
 *.elf
 *.log
 *.TMP
