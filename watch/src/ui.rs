@@ -641,9 +641,8 @@ fn draw_app_steps(b: &mut Band, dt: &DateTime, state: &WatchState) {
     b.draw_text_centered(205, 276, &SMALL, "GOAL 8000", MUTED);
     let pct = ((state.stats.steps.min(8000) * 100 / 8000) as i32).clamp(0, 100);
     draw_progress(b, 60, 308, 290, 10, pct, YELLOW);
-    b.draw_text_centered(205, 350, &SMALL, "PEDOMETER NEEDS QMI8658 IMU", gfx::rgb(80, 92, 110));
-    b.draw_text_centered(205, 378, &SMALL, "NEXT PHASE", gfx::rgb(80, 92, 110));
-    draw_hints(b, &["PWR: BACK"]);
+    b.draw_text_centered(205, 350, &SMALL, "HARDWARE PEDOMETER QMI8658C", gfx::rgb(80, 92, 110));
+    draw_hints(b, &["HOLD BOOT: RESET", "PWR: BACK"]);
 }
 
 fn draw_app_settings(b: &mut Band, dt: &DateTime, state: &WatchState) {

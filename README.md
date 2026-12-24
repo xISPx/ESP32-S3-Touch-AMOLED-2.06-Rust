@@ -38,6 +38,7 @@
 - **Application menu** (8 items): Faces, XiaoZhi AI, Stopwatch, Timer, Alarm, Steps, Settings, Battery/Diagnostics.
 - **Stopwatch**, **Timer** (presets 1/3/5/10/15/30/60 min, pause/resume, reset, vibration on completion), **Alarm** (time, on/off, wake from deep sleep, vibration).
 - **AXP2101 telemetry**: charging state, battery voltage (mV), VBUS presence, charge status; shown on faces and in the Battery app.
+- **Steps**: software pedometer from the QMI8658C accelerometer (magnitude peaks with gravity low-pass, hysteresis and 280 ms refractory interval); the counter is stored in RTC-backed persistent memory (survives deep sleep/reset) and reset by holding BOOT in the Steps app (counts while the watch is awake; the on-chip QMI8658 pedometer engine did not emit events on this board).
 - **Persistent settings** in the `selector` flash partition: watch face, brightness, alarm (time + on/off) with CRC32.
 - **Deep sleep** after 15 s of idle time on a watch face: display off, touch held in reset, watchdog disabled; wake-up by buttons or by an RTC timer at the next minute boundary; a minimal timer-wake path avoids initializing USB/display/touch.
 - **Dual-image**: stock ESP-IDF bootloader, WATCH in `factory`, original XiaoZhi v2.6.0 in `ota_0`/`ota_1`; launch XiaoZhi from the WATCH menu, return to WATCH by holding BOOT (~3 s) in XiaoZhi (patched build).
@@ -56,7 +57,7 @@
 | Touch | FT3168 (FT5x06-compatible), I²C `0x38`, INT GPIO38, RESET GPIO9 | `touch.rs` driver + gesture recognizer |
 | PMU | AXP2101, I²C `0x34` | ADC, charge state, battery/VBUS voltages |
 | RTC | PCF85063 (ATL), I²C `0x51` | Exact time/date, minute wake-ups |
-| IMU | QMI8658C, I²C `0x6B` | Planned (steps / wrist raise) |
+| IMU | QMI8658C, I²C `0x6B` | Accelerometer ±4 g / 112 Hz for software pedometer (gyroscope reserved for wrist raise) |
 | Audio | ES8311 / ES7210 / NS4150B | Not used by WATCH (used by XiaoZhi) |
 | Vibration | Motor on GPIO18 (active high) | 400 ms pattern, 15 s for alarm/timer |
 | USB | Native USB Serial/JTAG (GPIO19/20) | Logs, flashing |
@@ -89,6 +90,8 @@ watch/src/
 ├── board/pins.rs  — GPIO map (single source of truth)
 ├── display.rs     — CO5300 driver (QSPI, commands, window, brightness), Screen::render bands
 ├── gfx.rs         — Band renderer: RGB565 blend, rect/round_rect, circle/ring, thick lines, text
+├── imu.rs         — QMI8658C accelerometer driver (±4 g, 112 Hz, I2C 0x6B)
+├── pedo.rs        — software pedometer (acceleration magnitude peaks) + RTC-persistent steps
 ├── fonts.rs       — generated anti-aliased fonts (SMALL/MEDIUM/LARGE)
 ├── ui.rs          — watch faces, menu, app screens
 ├── input.rs       — Button: 60 ms debounce, Short/Long (700 ms)
@@ -137,7 +140,7 @@ Note: when woken from deep sleep by a button, its release is ignored — no acti
 - **Alarm**: BOOT/tap — hour +1, PWR/swipe ← — minute +1, long BOOT/tap — ON/OFF, hold PWR / swipe → — back. Wakes from deep sleep at the minute boundary (15 s vibration, `ALARM!`).
 - **Settings**: BOOT/tap — brightness (15/30/45/65/85/100 %), PWR/swipe ← — back; value is persisted.
 - **XiaoZhi AI**: confirmation screen; PWR/tap — write `otadata` and reboot into XiaoZhi; BOOT/swipe → — back.
-- **Steps**: shows `0` for now — requires the QMI8658 driver (next stage).
+- **Steps**: shows the current step count (LARGE digits), goal 8000 with progress bar; hold BOOT (or long tap) — reset counter to 0; PWR/swipe → — back. Steps are also shown on Minimal, Info Dashboard and Analog faces; detected steps keep the watch awake (idle sleep timer is extended).
 - **Battery**: percentage, battery voltage, status (charging/USB/on battery), VBUS, PMU address.
 
 ---
@@ -295,11 +298,12 @@ Project planning: [`PLAN.md`](PLAN.md) (architecture, energy budget, phases, Rus
 | Deep sleep (15 s), button & RTC-minute wake, alarm from sleep | ✅ verified |
 | XiaoZhi: launch from menu (`otadata`) | ✅ working |
 | XiaoZhi: exit patch (hold BOOT 3 s) | ✅ built with ESP-IDF v6.1 and verified on hardware |
-| Steps (QMI8658), wrist raise | 📋 planned |
+| Steps: QMI8658C accelerometer + software pedometer (persistent, reset in app) | ✅ verified on hardware |
+| Wrist raise / gyroscope features | 📋 planned |
 | Current measurements (deep sleep ≤ 100 µA, ≥ 7 days autonomy) | 📋 needs a current meter |
 | Optional NTP → PCF85063 patch in XiaoZhi | 📋 planned |
 
-Known limitations of the current dev build: stopwatch/timer state does not survive deep sleep (sleep is disabled while those apps are active); Steps is a placeholder until the QMI8658 driver is added; USB logging is enabled in active mode and holds a WakeLock (not initialized on the minimal timer-wake path).
+Known limitations of the current dev build: stopwatch/timer state does not survive deep sleep (sleep is disabled while those apps are active); steps are counted while the watch is awake (during deep sleep the accelerometer is not sampled; the on-chip QMI8658 pedometer engine did not produce events on this board, hence the software detector); wrist raise is not implemented; USB logging is enabled in active mode and holds a WakeLock (not initialized on the minimal timer-wake path).
 
 ---
 

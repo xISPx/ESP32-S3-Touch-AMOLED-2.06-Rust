@@ -13,8 +13,10 @@ mod board;
 mod display;
 mod fonts;
 mod gfx;
+mod imu;
 mod input;
 mod ota;
+mod pedo;
 mod power;
 mod rtc;
 mod settings;
@@ -22,7 +24,7 @@ mod touch;
 mod trig;
 mod ui;
 
-use apps::{TimerPhase, WatchState, APP_ALARM, APP_BATTERY, APP_FACES, APP_SETTINGS, APP_STOPWATCH, APP_TIMER, APP_XIAOZHI};
+use apps::{TimerPhase, WatchState, APP_ALARM, APP_BATTERY, APP_FACES, APP_SETTINGS, APP_STEPS, APP_STOPWATCH, APP_TIMER, APP_XIAOZHI};
 use embassy_executor::Spawner;
 use embassy_time::{Duration, Instant, Timer};
 use esp_backtrace as _;
@@ -131,7 +133,7 @@ async fn main(spawner: Spawner) {
     let mut i2c = match I2c::new(peripherals.I2C0, i2c_cfg) {
         Ok(bus) => bus.with_sda(peripherals.GPIO15).with_scl(peripherals.GPIO14),
         Err(_) => {
-            let mut d = Delay::new();
+            let d = Delay::new();
             loop {
                 d.delay_millis(500);
             }
@@ -233,8 +235,27 @@ async fn main(spawner: Spawner) {
     }
     let mut touch_tracker = TouchTracker::new();
 
+    // IMU QMI8658C accelerometer for the software pedometer.
+    let imu_ok = match imu::init(&mut i2c) {
+        Ok(true) => {
+            log::info!("IMU: QMI8658 accelerometer configured (±4 g, 112 Hz)");
+            true
+        }
+        Ok(false) => {
+            log::info!("IMU: QMI8658 accelerometer already configured");
+            true
+        }
+        Err(e) => {
+            log::error!("IMU: QMI8658 init failed: {:?}", e);
+            false
+        }
+    };
+
+    let mut pedo = pedo::SoftwarePedometer::new();
     let mut state = WatchState::new();
     update_power(&mut i2c, &mut state);
+    state.stats.steps = pedo.steps();
+    log::info!("PEDO: steps={} (persistent)", state.stats.steps);
     log::info!(
         "POWER: battery={} charging={} vbus={} mv={}",
         state.stats.battery_pct,
@@ -325,6 +346,7 @@ async fn main(spawner: Spawner) {
 
     let mut last_rtc_poll = Instant::now();
     let mut last_power_poll = Instant::now();
+    let mut last_step_poll = Instant::now();
     let mut last_anim = Instant::now();
     let mut last_activity = Instant::now();
 
@@ -388,6 +410,21 @@ async fn main(spawner: Spawner) {
                     log::info!("ALARM: ringing at {:02}:{:02}", dt.hour, dt.minute);
                     view = View::App(APP_ALARM as u8);
                     last_anim = now;
+                    render(&mut screen, view, &state, menu_sel, &rtc_dt);
+                }
+            }
+        }
+
+        // ---- Software pedometer (accelerometer sampled each ~20 ms loop) ----
+        if imu_ok && now - last_step_poll >= Duration::from_millis(20) {
+            last_step_poll = now;
+            if pedo.update(&mut i2c, now) {
+                state.stats.steps = pedo.steps();
+                last_activity = now;
+                log::info!("PEDO: steps={}", state.stats.steps);
+                if matches!(view, View::Face | View::FacePicker)
+                    || matches!(view, View::App(i) if i as usize == APP_STEPS)
+                {
                     render(&mut screen, view, &state, menu_sel, &rtc_dt);
                 }
             }
@@ -480,7 +517,9 @@ async fn main(spawner: Spawner) {
                         }
                     }
                     (View::App(_), Gesture::Tap(..)) => boot_ev = Some(BtnEvent::Short),
-                    (View::App(i), Gesture::LongPress(..)) if i as usize == APP_ALARM => {
+                    (View::App(i), Gesture::LongPress(..))
+                        if i as usize == APP_ALARM || i as usize == APP_STEPS =>
+                    {
                         boot_ev = Some(BtnEvent::Long)
                     }
                     (View::App(_), Gesture::SwipeRight) => pwr_ev = Some(BtnEvent::Long),
@@ -563,14 +602,23 @@ async fn main(spawner: Spawner) {
                     },
                     BtnEvent::Long => {
                         if let View::App(i) = view {
-                            if i as usize == APP_ALARM {
-                                state.alarm.enabled = !state.alarm.enabled;
-                                log::info!(
-                                    "ALARM: {}",
-                                    if state.alarm.enabled { "on" } else { "off" }
-                                );
-                                persist(&mut flash, &state);
-                                render(&mut screen, view, &state, menu_sel, &rtc_dt);
+                            match i as usize {
+                                APP_ALARM => {
+                                    state.alarm.enabled = !state.alarm.enabled;
+                                    log::info!(
+                                        "ALARM: {}",
+                                        if state.alarm.enabled { "on" } else { "off" }
+                                    );
+                                    persist(&mut flash, &state);
+                                    render(&mut screen, view, &state, menu_sel, &rtc_dt);
+                                }
+                                APP_STEPS => {
+                                    pedo.reset();
+                                    state.stats.steps = 0;
+                                    log::info!("PEDO: steps reset");
+                                    render(&mut screen, view, &state, menu_sel, &rtc_dt);
+                                }
+                                _ => {}
                             }
                         }
                     }
